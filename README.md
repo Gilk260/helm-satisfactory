@@ -48,8 +48,10 @@ targetRevision: v0.1.0
 | image.repository | string | `"wolveix/satisfactory-server"` | Image repository. Docs: https://github.com/robtme/satisfactory-server |
 | image.tag | string | `""` | Image tag (defaults to the chart appVersion). It versions the wrapper scripts only: the game is updated by steamcmd on every start unless `SKIPUPDATE=true`. |
 | nodeSelector | object | `{}` | Node selector, e.g. to keep the pod next to its volumes. |
+| persistence.config.annotations | object | `{}` | PVC annotations, e.g. `argocd.argoproj.io/sync-options: Delete=false` to keep the saves when the app is removed. |
 | persistence.config.size | string | `"2Gi"` | Size of the `/config` volume. |
 | persistence.config.storageClass | string | `""` | Storage class of the saves, blueprints and server settings volume (`/config`). Empty: cluster default. |
+| persistence.gamefiles.annotations | object | `{}` | PVC annotations. |
 | persistence.gamefiles.size | string | `"25Gi"` | Size of the game install volume. |
 | persistence.gamefiles.storageClass | string | `""` | Storage class of the game install volume (`/config/gamefiles`), re-downloadable. Empty: cluster default. |
 | resources | object | `{"limits":{"cpu":"4000m","memory":"10Gi"},"requests":{"cpu":"1000m","memory":"6Gi"}}` | Upstream recommends 8-16 GB of RAM, more late game or past 4 players. |

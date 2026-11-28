@@ -73,3 +73,17 @@ tests:
       - notExists:
           path: spec.storageClassName
         documentIndex: 1
+
+  - it: annotates only the PVC that asks for it
+    template: pvc.yaml
+    set:
+      persistence.config.annotations:
+        argocd.argoproj.io/sync-options: Delete=false
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-options"]
+          value: Delete=false
+        documentIndex: 0
+      - notExists:
+          path: metadata.annotations
+        documentIndex: 1

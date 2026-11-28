@@ -49,8 +49,12 @@ persistence:
     storageClass: ""
     # -- Size of the `/config` volume.
     size: 2Gi
+    # -- PVC annotations, e.g. `argocd.argoproj.io/sync-options: Delete=false` to keep the saves when the app is removed.
+    annotations: {}
   gamefiles:
     # -- Storage class of the game install volume (`/config/gamefiles`), re-downloadable. Empty: cluster default.
     storageClass: ""
     # -- Size of the game install volume.
     size: 25Gi
+    # -- PVC annotations.
+    annotations: {}

@@ -7,6 +7,10 @@ metadata:
   namespace: {{ $.Release.Namespace }}
   labels:
     {{- include "satisfactory.labels" $ | nindent 4 }}
+  {{- with $p.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   accessModes:
     - ReadWriteOnce
