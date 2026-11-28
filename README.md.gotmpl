@@ -1,0 +1,42 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+Image and game docs: https://github.com/robtme/satisfactory-server (published as `wolveix/satisfactory-server`).
+
+## Usage
+
+Consumed from git by tag (no Helm repository). Argo CD source:
+
+```yaml
+repoURL: https://github.com/Gilk260/helm-satisfactory
+path: .
+targetRevision: v{{ template "chart.version" . }}
+```
+
+## Notes
+
+- Runs as the image's `steam` user (1000:1000), all capabilities dropped. The image refuses any other
+  non-root UID without a rebuild.
+- Two volumes: `/config` (saves, blueprints, settings: back it up) and `/config/gamefiles` (the game
+  install, re-downloaded by steamcmd when lost).
+- The first start downloads the game: the startup probe allows an hour.
+- Claim the server in-game right after the first start: an unclaimed server goes to whoever claims it
+  first. `SERVERADMINPASSWORD` can claim it automatically, but load it with `envFrom` from a Secret.
+- Clients connect on 7777 (TCP API and UDP game) and 8888 (TCP messaging).
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.sourcesSection" . }}
+
+{{ template "chart.valuesSection" . }}
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

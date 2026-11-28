@@ -1,0 +1,75 @@
+suite: satisfactory
+templates:
+  - deployment.yaml
+  - service.yaml
+  - pvc.yaml
+tests:
+  - it: defaults the image tag to the appVersion
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: wolveix/satisfactory-server:v1.10.0
+
+  - it: renders env as a list and sets no nodeSelector by default
+    template: deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MAXPLAYERS
+            value: "4"
+      - notExists:
+          path: spec.template.spec.nodeSelector
+
+  - it: sets the MetalLB annotation only when an address is given
+    template: service.yaml
+    set:
+      service.loadBalancerIP: 10.0.0.10
+    asserts:
+      - equal:
+          path: metadata.annotations["metallb.io/loadBalancerIPs"]
+          value: 10.0.0.10
+
+  - it: sets no annotation without an address
+    template: service.yaml
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: exposes the game on TCP and UDP 7777 and messaging on TCP 8888
+    template: service.yaml
+    asserts:
+      - lengthEqual:
+          path: spec.ports
+          count: 3
+      - contains:
+          path: spec.ports
+          content:
+            name: game
+            port: 7777
+            targetPort: game
+            protocol: UDP
+
+  - it: drops externalTrafficPolicy on ClusterIP
+    template: service.yaml
+    set:
+      service.type: ClusterIP
+    asserts:
+      - notExists:
+          path: spec.externalTrafficPolicy
+
+  - it: renders one PVC per volume, storage class only when set
+    template: pvc.yaml
+    set:
+      persistence.config.storageClass: fast
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.storageClassName
+          value: fast
+        documentIndex: 0
+      - notExists:
+          path: spec.storageClassName
+        documentIndex: 1

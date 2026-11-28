@@ -1,0 +1,14 @@
+.DS_Store
+.git/
+.gitignore
+.github/
+*.swp
+*.bak
+*.tmp
+*.orig
+ci/
+tests/
+.*.yaml
+ct.yaml
+README.md.gotmpl
+CONTRIBUTING.md

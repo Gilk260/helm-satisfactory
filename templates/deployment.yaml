@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "satisfactory.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "satisfactory.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "satisfactory.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "satisfactory.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      # The image only accepts root or its steam user 1000:1000; fsGroup makes the volumes writable.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ include "satisfactory.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            {{- range $k, $v := .Values.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- with .Values.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          ports:
+            - name: api
+              containerPort: 7777
+              protocol: TCP
+            - name: game
+              containerPort: 7777
+              protocol: UDP
+            - name: messaging
+              containerPort: 8888
+              protocol: TCP
+          startupProbe:
+            exec:
+              command: ["bash", "/home/steam/healthcheck.sh"]
+            failureThreshold: {{ .Values.startupFailureThreshold }}
+            periodSeconds: 30
+            timeoutSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["bash", "/home/steam/healthcheck.sh"]
+            failureThreshold: 4
+            periodSeconds: 30
+            timeoutSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["bash", "/home/steam/healthcheck.sh"]
+            periodSeconds: 30
+            timeoutSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: gamefiles
+              mountPath: /config/gamefiles
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ include "satisfactory.name" . }}-config
+        - name: gamefiles
+          persistentVolumeClaim:
+            claimName: {{ include "satisfactory.name" . }}-gamefiles

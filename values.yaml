@@ -1,0 +1,56 @@
+image:
+  # -- Image repository. Docs: https://github.com/robtme/satisfactory-server
+  repository: wolveix/satisfactory-server
+  # -- Image tag (defaults to the chart appVersion). It versions the wrapper scripts only:
+  # the game is updated by steamcmd on every start unless `SKIPUPDATE=true`.
+  tag: ""
+
+# -- Environment variables of the image (MAXPLAYERS, SKIPUPDATE, STEAMBETA...), see the image README.
+# Do not put SERVERADMINPASSWORD here: claim the server in-game, or load it from a Secret with `envFrom`.
+env:
+  MAXPLAYERS: "4"
+  STEAMBETA: "false"
+  SKIPUPDATE: "false"
+
+# -- Extra `envFrom` sources, e.g. a Secret holding SERVERADMINPASSWORD and SERVERPASSWORD.
+envFrom: []
+
+# -- Upstream recommends 8-16 GB of RAM, more late game or past 4 players.
+resources:
+  requests:
+    cpu: 1000m
+    memory: 6Gi
+  limits:
+    cpu: 4000m
+    memory: 10Gi
+
+# -- Node selector, e.g. to keep the pod next to its volumes.
+nodeSelector: {}
+
+# -- Grace period: lets the server finish an in-flight autosave.
+terminationGracePeriodSeconds: 60
+
+# -- Startup probe failure threshold, at 30 s per probe. The first start downloads the game.
+startupFailureThreshold: 120
+
+service:
+  # -- Service type. Players connect to port 7777 (TCP and UDP) and 8888 (TCP).
+  type: LoadBalancer
+  # -- Fixed address, set as the `metallb.io/loadBalancerIPs` annotation. Empty: any address.
+  loadBalancerIP: ""
+  # -- `Local` keeps the client source IP.
+  externalTrafficPolicy: Local
+  # -- Extra Service annotations.
+  annotations: {}
+
+persistence:
+  config:
+    # -- Storage class of the saves, blueprints and server settings volume (`/config`). Empty: cluster default.
+    storageClass: ""
+    # -- Size of the `/config` volume.
+    size: 2Gi
+  gamefiles:
+    # -- Storage class of the game install volume (`/config/gamefiles`), re-downloadable. Empty: cluster default.
+    storageClass: ""
+    # -- Size of the game install volume.
+    size: 25Gi

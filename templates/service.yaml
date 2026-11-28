@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "satisfactory.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "satisfactory.labels" . | nindent 4 }}
+  {{- $annotations := deepCopy .Values.service.annotations }}
+  {{- with .Values.service.loadBalancerIP }}
+  {{- $_ := set $annotations "metallb.io/loadBalancerIPs" . }}
+  {{- end }}
+  {{- with $annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  {{- if ne .Values.service.type "ClusterIP" }}
+  externalTrafficPolicy: {{ .Values.service.externalTrafficPolicy }}
+  {{- end }}
+  ports:
+    - name: api
+      port: 7777
+      targetPort: api
+      protocol: TCP
+    - name: game
+      port: 7777
+      targetPort: game
+      protocol: UDP
+    - name: messaging
+      port: 8888
+      targetPort: messaging
+      protocol: TCP
+  selector:
+    {{- include "satisfactory.selectorLabels" . | nindent 4 }}

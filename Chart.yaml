@@ -1,0 +1,19 @@
+apiVersion: v2
+name: satisfactory
+description: Satisfactory dedicated server (wolveix/satisfactory-server image)
+type: application
+version: 0.1.0
+appVersion: "v1.10.0"
+
+home: https://github.com/Gilk260/helm-satisfactory
+
+sources:
+  - https://github.com/robtme/satisfactory-server
+
+maintainers:
+  - name: Gilk
+    email: Gilk260@gmail.com
+
+keywords:
+  - satisfactory
+  - game-server
